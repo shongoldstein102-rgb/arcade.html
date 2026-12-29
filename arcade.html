@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SG ARCADE</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b08;color:#00ff88;
+ font-family:monospace;text-align:center;padding:20px;
+}
+h1{font-size:36px;text-shadow:0 0 15px #00ff88}
+.panel{
+ max-width:480px;margin:25px auto;padding:22px;
+ border:1px solid #00ff88;border-radius:14px;
+ background:#09150f;box-shadow:0 0 18px #003f25;
+}
+input,button{
+ padding:13px;margin:7px;border-radius:7px;
+ border:1px solid #00ff88;background:#07100b;
+ color:#00ff88;font-size:16px;
+}
+button{cursor:pointer}
+button:hover{background:#004d2a}
+.game{display:none}
+#message{min-height:30px}
+</style>
+</head>
+<body>
+
+<h1>SG ARCADE</h1>
+<p>> SYSTEM ONLINE_</p>
+
+<div class="panel" id="login">
+<h2>ACESSO RESTRITO</h2>
+<p>Digite a senha de 4 números</p>
+<input id="password" type="password" maxlength="4" inputmode="numeric">
+<br>
+<button onclick="login()">ENTRAR</button>
+<p id="loginMsg"></p>
+</div>
+
+<div class="panel" id="menu" style="display:none">
+<h2>MENU PRINCIPAL</h2>
+<button onclick="openGame('guess')">🎯 Adivinhe o número</button>
+<button onclick="openGame('reaction')">⚡ Teste de reflexo</button>
+<button onclick="openGame('quiz')">🧠 Quiz SG</button>
+</div>
+
+<div class="panel game" id="guess">
+<h2>🎯 ADIVINHE</h2>
+<p>Descubra um número de 1 a 20!</p>
+<input id="guessInput" type="number" min="1" max="20">
+<button onclick="guess()">TENTAR</button>
+<p id="guessMsg"></p>
+<button onclick="openGame('menu')">VOLTAR</button>
+</div>
+
+<div class="panel game" id="reaction">
+<h2>⚡ REFLEXO</h2>
+<p id="reactionMsg">Clique em INICIAR!</p>
+<button onclick="startReaction()">INICIAR</button>
+<button id="reactBtn" onclick="react()" disabled>CLIQUE!</button>
+<button onclick="openGame('menu')">VOLTAR</button>
+</div>
+
+<div class="panel game" id="quiz">
+<h2>🧠 QUIZ SG</h2>
+<p id="question">Qual é o planeta conhecido como planeta vermelho?</p>
+<button onclick="answer(false)">Vênus</button>
+<button onclick="answer(true)">Marte</button>
+<button onclick="answer(false)">Júpiter</button>
+<p id="quizMsg"></p>
+<button onclick="openGame('menu')">VOLTAR</button>
+</div>
+
+<script>
+const SG_PASSWORD = "1234";
+let secret = Math.floor(Math.random()*20)+1;
+let startTime = 0;
+let waiting = false;
+let timeout;
+
+function login(){
+ const p=document.getElementById("password").value;
+ if(p===SG_PASSWORD){
+  document.getElementById("login").style.display="none";
+  document.getElementById("menu").style.display="block";
+ }else{
+  document.getElementById("loginMsg").textContent="SENHA INCORRETA!";
+ }
+}
+
+function openGame(id){
+ document.querySelectorAll(".game").forEach(g=>g.style.display="none");
+ document.getElementById("menu").style.display=id==="menu"?"block":"none";
+ if(id!=="menu")document.getElementById(id).style.display="block";
+}
+
+function guess(){
+ const n=Number(document.getElementById("guessInput").value);
+ const msg=document.getElementById("guessMsg");
+ if(n===secret){
+  msg.textContent="ACERTOU! 🎉 Novo número gerado.";
+  secret=Math.floor(Math.random()*20)+1;
+ }else if(n<secret){
+  msg.textContent="Tente um número MAIOR!";
+ }else{
+  msg.textContent="Tente um número MENOR!";
+ }
+}
+
+function startReaction(){
+ clearTimeout(timeout);
+ waiting=true;
+ document.getElementById("reactionMsg").textContent="Espere a mensagem... NÃO CLIQUE!";
+ document.getElementById("reactBtn").disabled=true;
+ timeout=setTimeout(()=>{
+  startTime=Date.now();
+  waiting=false;
+  document.getElementById("reactionMsg").textContent="AGORA! CLIQUE!";
+  document.getElementById("reactBtn").disabled=false;
+ },1500+Math.random()*3000);
+}
+
+function react(){
+ if(waiting){
+  clearTimeout(timeout);
+  document.getElementById("reactionMsg").textContent="Cedo demais! Tente novamente.";
+  waiting=false;
+  return;
+ }
+ if(startTime){
+  document.getElementById("reactionMsg").textContent="Seu tempo: "+(Date.now()-startTime)+" ms!";
+  startTime=0;
+  document.getElementById("reactBtn").disabled=true;
+ }
+}
+
+function answer(correct){
+ document.getElementById("quizMsg").textContent=
+ correct?"CORRETO! 🏆":"ERRADO! Tente novamente!";
+}
+</script>
+</body>
+</html>
